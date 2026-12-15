@@ -164,5 +164,6 @@ Exit codes are listed in `spec/worker-contract.md` (for example 75 means "retry 
 | `incompatible version of torchao` (older tinyforge) | upgrade tinyforge, or `pip uninstall -y torchao` |
 | `No checkpoint at runs/default/best.pt` | train first (`tinyforge pipeline`), or pass `--ckpt runs/<preset>/best.pt` |
 | `cuda_available False` but you have a GPU | `nvidia-smi` must work; install the CUDA build of torch (`cu124` index, not `cpu`) |
+| `HW009: Apple MPS GPU detected` | MPS can run PyTorch ops that support it, but tinyforge's training, CUDA kernels and Triton paths need an NVIDIA GPU; use a CUDA GPU for training |
 | Out of GPU memory | `tinyforge plan` / `tinyforge ft plan` say what fits; lower `--max-len`, use 4-bit, or see `tinyforge memory` |
 | `API token not configured` (HTTP 503) | set `TINYFORGE_API_TOKEN` (or `TINYFORGE_AUTH=off` for local tests) before `serve` |

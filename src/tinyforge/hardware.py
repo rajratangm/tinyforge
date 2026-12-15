@@ -18,6 +18,7 @@ class HardwareInfo:
     ram_gb: float
     torch_version: str | None
     cuda_available: bool
+    mps_available: bool
     gpu_name: str | None
     vram_gb: float
     compute_capability: tuple[int, int] | None
@@ -44,11 +45,13 @@ def probe() -> HardwareInfo:
     vram = 0.0
     cc = None
     bf16 = False
+    mps = False
     if _has("torch"):
         import torch
 
         torch_version = torch.__version__
         cuda = torch.cuda.is_available()
+        mps = bool(getattr(torch.backends, "mps", None) and torch.backends.mps.is_available())
         if cuda:
             props = torch.cuda.get_device_properties(0)
             name = props.name
@@ -63,6 +66,7 @@ def probe() -> HardwareInfo:
         ram_gb=round(psutil.virtual_memory().total / 1024**3, 1),
         torch_version=torch_version,
         cuda_available=cuda,
+        mps_available=mps,
         gpu_name=name,
         vram_gb=round(vram, 2),
         compute_capability=cc,
@@ -79,9 +83,15 @@ def diagnose(hw: HardwareInfo) -> Report:
               "pip install torch --index-url https://download.pytorch.org/whl/cu124")
         return r
     if not hw.cuda_available:
-        r.add("HW002", Level.WARN,
-              "No CUDA GPU detected; training will run on CPU (very slow, tiny models only).",
-              "Install a CUDA build of PyTorch and a current NVIDIA driver.")
+        if hw.mps_available:
+            r.add("HW009", Level.WARN,
+                  "Apple MPS GPU detected: PyTorch ops that support MPS can use it, but tinyforge's "
+                  "training, CUDA kernels and Triton paths require an NVIDIA GPU; training will run on CPU.",
+                  "Use a CUDA GPU for training, or tiny models on the CPU path.")
+        else:
+            r.add("HW002", Level.WARN,
+                  "No CUDA GPU detected; training will run on CPU (very slow, tiny models only).",
+                  "Install a CUDA build of PyTorch and a current NVIDIA driver.")
     else:
         if hw.vram_gb < 6:
             r.add("HW003", Level.INFO,
