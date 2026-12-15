@@ -117,7 +117,7 @@ tinyforge ft generate "your question here" --run-dir my_run/model --base
 
 | Stage | What it does | Guard rails (warning codes) |
 |---|---|---|
-| `doctor` | GPU/VRAM/bf16/Triton/JAX probe | HW001-HW008 |
+| `doctor` | GPU/VRAM/bf16/Triton/JAX/MPS probe | HW001-HW009 |
 | `data prepare` | download or ingest text, train BPE, contiguous train/val split | DQ001-DQ005: tiny corpus, duplicates, bad vocab |
 | `plan` | VRAM estimate; auto-enables grad checkpointing, shrinks micro-batch, keeps effective batch | PL001-PL005 |
 | `train` | AMP (bf16/fp16+scaler), grad accumulation, cosine LR, atomic checkpoints, auto-resume | TR001 NaN skip/abort, TR002 overfit, TR003 plateau |
